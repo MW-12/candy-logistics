@@ -35,7 +35,7 @@ W danych nie ma kosztów wysyłki, dlatego projekt buduje model kosztów i pyta:
 | Dystanse drogowe | OpenRouteService Matrix API, **profil `driving-hgv` (ciężarówka)**, 5 fabryk × 631 kodów pocztowych = 3 155 tras; walidacja (droga / linia prosta 1,05–1,60, mediana 1,19) | `03` |
 | Model kosztów wysyłki | Paczka = zamówienie × fabryka; waga 2 oz na sztukę + 0,5 lb opakowania; cena przewoźnika = a + b·waga + c·mile + e·waga·mile, dopasowana do cenników **USPS Ground Advantage commercial** (R² 0,98) i **UPS Ground** (R² 0,92) | `04` |
 | Opłata za dostawę i marża | Klient płaci stałą opłatę za zamówienie = dzisiejszy średni koszt wysyłki (14,28 $ USPS / 20,94 $ UPS); marża po dostawie = zysk brutto + opłata − koszt przewoźnika | `04` |
-| Scenariusze | **obecny** (stała fabryka dla produktu), **realistyczny** (najbliższa fabryka tej samej dywizji), **optymalny** (najbliższa z pięciu), **przeniesienie produktów** (symulacja zachłanna, jedna fabryka na produkt) | `04`, `06` |
+| Scenariusze | Fabrykę wybiera koszt wysyłki = najbliższa w linii prostej (przewoźnicy liczą ceny strefami odległości); mile drogowe raportujemy jako faktycznie przejechaną drogę. **obecny** (stała fabryka dla produktu), **realistyczny** (najtańsza fabryka tej samej dywizji), **optymalny** (najtańsza z pięciu), **przeniesienie produktów** (symulacja zachłanna, jedna fabryka na produkt) | `04`, `06` |
 | Baza danych | Schemat PostgreSQL z kluczami głównymi i obcymi, zapytania walidacyjne, widok analityczny (zamówienie × scenariusz) | `05`, `sql/` |
 | Analiza zysku | Straty na dostawie, marże linii produktowych, efektywność tras, przeniesienie produktów, dźwignie w $ rocznie | `06`, `sql/03_analysis.sql` |
 
@@ -63,11 +63,11 @@ Pełny plan zachłanny przenosi całą czekoladę do Arizony (+3,9 tys. $ roczni
 
 | Dźwignia | Zysk rocznie | % zysku brutto | Wymaga |
 |---|---|---|---|
-| **Realistyczny:** obie fabryki czekolady robią wszystkie batony, wysyłka z bliższej | **+5 553 $** | **+24%** | nowych linii w obu fabrykach (Georgia +53% wolumenu) |
+| **Realistyczny:** obie fabryki czekolady robią wszystkie batony, wysyłka z bliższej | **+5 559 $** | **+24%** | nowych linii w obu fabrykach (Georgia +47% wolumenu) |
 | Przeniesienie produktów: cała czekolada w Arizonie | +3 930 $ | +17% | +80% mocy w Arizonie |
-| Optymalny: najbliższa z pięciu fabryk (sufit) | +6 474 $ | +28% | każda fabryka robi wszystko |
+| Optymalny: najbliższa z pięciu fabryk (sufit) | +6 482 $ | +28% | każda fabryka robi wszystko |
 
-Przy cenniku UPS Ground oszczędności są wyższe (realistyczny +7 213 $ rocznie), a kolejność dźwigni ta sama.
+Przy cenniku UPS Ground oszczędności są wyższe (realistyczny +7 218 $ rocznie), a kolejność dźwigni ta sama.
 Mniej więcej połowa każdej oszczędności to **mniej paczek**, a połowa to **krótsze trasy**.
 
 ## Rekomendacje
@@ -88,7 +88,7 @@ Mniej więcej połowa każdej oszczędności to **mniej paczek**, a połowa to *
 | 2 | Trasy z wybrzeża na wybrzeże | 47% mil jest zbędnych; Georgia → Kalifornia kosztuje 1,9 tys. $ rocznie | Zachód obsługiwany z Arizony (pilotaż) | ok. +1,9 tys. $ rocznie |
 | 3 | Klienci dopłacają do siebie nawzajem | 35% zamówień kosztuje w wysyłce więcej niż opłata | W dużej mierze rozwiązuje to #1 (spadek do 5%); opłata strefowa jako opcja sprawiedliwości (neutralna dla zysku) | – |
 | 4 | Produkty o niskiej marży | Kazookles: 7,7% marży brutto, minus po dostawie | Przegląd ceny | niewielki |
-| 5 | Nieznane moce produkcyjne | Scenariusz realistyczny: Georgia +53% wolumenu | Weryfikacja mocy przed wdrożeniem | kontrola ryzyka |
+| 5 | Nieznane moce produkcyjne | Scenariusz realistyczny: Georgia +47% wolumenu | Weryfikacja mocy przed wdrożeniem | kontrola ryzyka |
 | 6 | Ekspres jedzie daleko | Zamówienia Same Day jadą średnio ok. 1 400 mil, tak jak Standard | Przegląd oferty ekspresowej; osobna wycena ekspresu | nie wyceniono |
 | 7 | Centra logistyczne (huby) | Cała firma wysyła ok. 2 700 lb rocznie wobec ok. 40 000 lb w jednej pełnej ciężarówce | Przy obecnej skali bez sensu; wrócić do tematu przy wielokrotnym wzroście wolumenu | – |
 | 8 | Dane: `order_id` ≠ zamówienie | `order_id` = zamówienie + kod produktu; 5 009 prawdziwych zamówień, a nie 8 389 | Paczka = zamówienie × fabryka (model v2) | oszczędności były zaniżone (7–12% → 31%) |

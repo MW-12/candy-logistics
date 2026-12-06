@@ -35,7 +35,7 @@ The data has no shipping costs, so the project builds a shipping cost model and 
 | Road distances | OpenRouteService Matrix API, **`driving-hgv` (truck) profile**, 5 factories × 631 ZIP codes = 3,155 routes; validated (road / straight-line ratio 1.05–1.60, median 1.19) | `03` |
 | Shipping cost model | Parcel = order × factory; weight 2 oz per unit + 0.5 lb packaging; carrier price = a + b·weight + c·miles + e·weight·miles, fitted to **USPS Ground Advantage commercial** (R² 0.98) and **UPS Ground** (R² 0.92) rate tables | `04` |
 | Delivery fee and margin | Customer pays a flat fee per order = today's average shipping cost ($14.28 USPS / $20.94 UPS); margin after delivery = gross profit + fee − carrier cost | `04` |
-| Scenarios | **current** (fixed factory per product), **realistic** (nearest factory of the same division), **optimum** (nearest of all five), **product relocation** (greedy simulation, one factory per product) | `04`, `06` |
+| Scenarios | The factory is chosen by shipping cost = nearest in straight line (carriers price by distance zones); road miles are reported as miles driven. **current** (fixed factory per product), **realistic** (cheapest factory of the same division), **optimum** (cheapest of all five), **product relocation** (greedy simulation, one factory per product) | `04`, `06` |
 | Database | PostgreSQL schema with primary and foreign keys, validation queries, analysis view (order × scenario) | `05`, `sql/` |
 | Profit analysis | Delivery losses, product line margins, route efficiency, relocation, levers ranked by profit per year | `06`, `sql/03_analysis.sql` |
 
@@ -63,11 +63,11 @@ chocolate in Arizona (+$3.9k per year) but needs +80% capacity there and leaves 
 
 | Lever | Profit per year | % of gross profit | Requires |
 |---|---|---|---|
-| **Realistic:** both chocolate factories make all bars, ship from the nearer one | **+$5,553** | **+24%** | new lines in both factories (Georgia +53% volume) |
+| **Realistic:** both chocolate factories make all bars, ship from the nearer one | **+$5,559** | **+24%** | new lines in both factories (Georgia +47% volume) |
 | Product relocation: all chocolate in Arizona | +$3,930 | +17% | +80% capacity in Arizona |
-| Optimum: nearest of all five factories (ceiling) | +$6,474 | +28% | every factory makes everything |
+| Optimum: nearest of all five factories (ceiling) | +$6,482 | +28% | every factory makes everything |
 
-With UPS Ground rates the savings are higher (realistic +$7,213 per year); the ranking is the same.
+With UPS Ground rates the savings are higher (realistic +$7,218 per year); the ranking is the same.
 About half of every saving comes from **fewer parcels** and half from **shorter routes**.
 
 ## Recommendations
@@ -88,7 +88,7 @@ About half of every saving comes from **fewer parcels** and half from **shorter 
 | 2 | Coast-to-coast routes | 47% of miles are excess; Georgia → California costs $1.9k per year | Serve the West from Arizona (pilot) | ~+$1.9k per year |
 | 3 | Cross-subsidy between customers | 35% of orders cost more to ship than the fee | Solved mostly by #1 (falls to 5%); zone-based fee as a fairness option (profit-neutral) | – |
 | 4 | Low-margin products | Kazookles 7.7% gross margin, negative after delivery | Price review | small |
-| 5 | Unknown production capacity | Realistic scenario: Georgia +53% volume | Verify capacity before rollout | risk control |
+| 5 | Unknown production capacity | Realistic scenario: Georgia +47% volume | Verify capacity before rollout | risk control |
 | 6 | Express shipments travel far | Same Day orders travel ~1,400 mi on average, like Standard | Review the express offer; price express separately | not quantified |
 | 7 | Logistics hubs | The whole company ships ~2,700 lb per year vs ~40,000 lb in one full truckload | Not viable at current scale; revisit if volume grows many times | – |
 | 8 | Data: `order_id` ≠ order | `order_id` = order + product code; 5,009 real orders, not 8,389 | Parcel = order × factory (model v2) | savings were underestimated (7–12% → 31%) |

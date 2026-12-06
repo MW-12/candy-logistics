@@ -73,8 +73,8 @@ FROM s
 CROSS JOIN (SELECT * FROM s WHERE scenario = 'current') c
 ORDER BY saving_per_year_usps;
 -- Findings: current margin after delivery 43.5% (USPS) / 37.5% (UPS). Realistic: 54.1% / 49.4%,
--- parcels 6,825 → 5,239, road miles −59%, saving $5,553 per year (+24.3% of gross profit) with USPS, $7,213 with UPS.
--- Optimum adds only ~$900 per year more (ceiling $6,474) → realistic captures ~86% of the theoretical potential.
+-- parcels 6,825 → 5,239, road miles −59%, saving $5,559 per year (+24.3% of gross profit) with USPS, $7,218 with UPS.
+-- Optimum adds only ~$900 per year more (ceiling $6,482) → realistic captures ~86% of the theoretical potential.
 
 
 -- =====================================================================
@@ -137,6 +137,6 @@ SELECT state_id,
 FROM by_state
 ORDER BY saving_per_year DESC
 LIMIT 10;
--- Findings: California alone gives $1,196 per year (22% of the realistic saving) – mostly chocolate shipped
+-- Findings: California alone gives $1,198 per year (22% of the realistic saving) – mostly chocolate shipped
 -- from Georgia although the other chocolate factory is in neighbouring Arizona. The top 8 states give 66% of the saving;
 -- western states together ~$1,900 per year → a pilot "the West served entirely from Arizona" captures about a third of the potential.

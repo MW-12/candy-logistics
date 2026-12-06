@@ -50,4 +50,4 @@ FROM orders_scenarios;
 -- 9,994 / 9,994 sales lines link to a road distance (avg 1,447 mi);
 -- 0 orders whose lines do not add up to the order (units, sales, gross profit) → order_no links correctly;
 -- scenario totals match notebook 04: parcels 6,825 / 5,239 / 5,009,
--- USPS cost $71,513 / $49,299 / $45,616, UPS cost $104,883 / $76,031 / $71,502.
+-- USPS cost $71,513 / $49,276 / $45,584, UPS cost $104,883 / $76,012 / $71,476.

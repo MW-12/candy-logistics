@@ -29,12 +29,12 @@ The dataset contains no transportation cost, so we add external data: actual roa
 
 Each parcel is priced with a formula fitted to the carrier's rate table: price = a + b·weight + c·miles + e·weight·miles.
 
-- **Distance:** road distance from OpenRouteService (driving-hgv) for 5 factories × 631 ZIP codes; it determines the nearest factory. Price is based on straight-line distance, because carrier zones are radius-based.
+- **Distance:** price and the choice of factory are based on straight-line distance, because carrier zones are radius-based (the nearest factory in a straight line is the cheapest). Road distance from OpenRouteService (driving-hgv, 5 factories × 631 ZIP codes) is reported as the miles actually driven.
 - **Parcel:** order × factory (products from one factory in the same order ship together). Weight: 2 oz per unit + 0.5 lb packaging, rounded up to the next full pound.
 - **Rate tables:** base USPS Ground Advantage commercial and higher UPS Ground (daily rates).
 - **Delivery fee:** the customer pays a flat fee equal to the average shipping cost in the current model, separately for each rate table. The fee is the same in all scenarios, so savings in dollars do not depend on it.
 - **Main metric:** margin after delivery = gross profit + customer fee − carrier cost, as a percentage of revenue (sales + fee); secondary as a percentage of sales only.
-- **Scenarios:** current; realistic (nearest factory of the same division); optimum (nearest of all 5 factories); moving a whole product line to a different factory.
+- **Scenarios:** current; realistic (cheapest factory of the same division); optimum (cheapest of all 5 factories); moving a whole product line to a different factory.
 
 Dollar amounts are illustrative; proportions and miles are reliable. The result will be the margin after delivery for both rate tables plus a sensitivity test on the fee level (lower fee, free shipping above a threshold).
 

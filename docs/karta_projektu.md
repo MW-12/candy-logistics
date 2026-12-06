@@ -29,12 +29,12 @@ Zbiór nie zawiera kosztu transportu, dlatego uzupełnimy go danymi zewnętrznym
 
 Każdą paczkę wyceniamy wzorem dopasowanym do cennika przewoźnika: cena = a + b·waga + c·mile + e·waga·mile.
 
-- **Dystans:** drogowy z OpenRouteService (driving-hgv) dla 5 fabryk × 631 kodów pocztowych; decyduje o wyborze najbliższej fabryki. Cenę wyznacza odległość w linii prostej, bo strefy przewoźników są promieniowe.
+- **Dystans:** cenę i wybór fabryki wyznacza odległość w linii prostej, bo strefy przewoźników są promieniowe (najbliższa fabryka w linii prostej jest najtańsza). Dystans drogowy z OpenRouteService (driving-hgv, 5 fabryk × 631 kodów pocztowych) raportujemy jako faktycznie przejechaną drogę.
 - **Paczka:** zamówienie × fabryka (produkty z jednej fabryki w jednym zamówieniu jadą razem). Waga: 2 oz na sztukę + 0,5 lb opakowania, zaokrąglona w górę do pełnego funta.
 - **Cenniki:** bazowy USPS Ground Advantage commercial i wyższy UPS Ground (stawki dzienne).
 - **Opłata za dostawę:** klient płaci stałą kwotę równą średniemu kosztowi wysyłki w obecnym modelu, osobno dla każdego cennika. Opłata jest taka sama we wszystkich scenariuszach, więc kwoty oszczędności od niej nie zależą.
 - **Główna miara:** marża po dostawie = zysk brutto + opłata klienta − koszt przewoźnika, w procentach przychodu (sprzedaż + opłata); pomocniczo w procentach samej sprzedaży.
-- **Scenariusze:** obecny; realistyczny (najbliższa fabryka tej samej dywizji); optymalny (najbliższa z 5 fabryk); przeniesienie całej linii produktowej do innej fabryki.
+- **Scenariusze:** obecny; realistyczny (najtańsza fabryka tej samej dywizji); optymalny (najtańsza z 5 fabryk); przeniesienie całej linii produktowej do innej fabryki.
 
 Kwoty w USD są poglądowe; wiarygodne są proporcje i mile. Wynikiem będzie marża po dostawie dla obu cenników oraz test wrażliwości na poziom opłaty (niższa opłata, darmowa dostawa od progu).
 
