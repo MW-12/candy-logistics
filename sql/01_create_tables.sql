@@ -1,5 +1,7 @@
 -- Candy Logistics – database schema
-DROP TABLE IF EXISTS orders_scenarios, sales, road_distances, products, zips, factories, cost_formulas CASCADE;
+-- (also drops the tables of earlier versions: road_distances, cost_formulas)
+DROP TABLE IF EXISTS orders_scenarios, sales, road_distances, products, zips, factories,
+                     cost_formulas, rate_card, zones CASCADE;
 
 CREATE TABLE factories (
     factory     VARCHAR(50) PRIMARY KEY,
@@ -24,29 +26,46 @@ CREATE TABLE zips (
     state_id  CHAR(2)
 );
 
+-- USPS zones: distance band in miles (upper limit) → zone
+CREATE TABLE zones (
+    zone       SMALLINT PRIMARY KEY,
+    max_miles  INTEGER NOT NULL
+);
+
+-- USPS Ground Advantage – Commercial price list (July 12, 2026): billable weight × zone → price
+CREATE TABLE rate_card (
+    billable_lb  SMALLINT NOT NULL,
+    zone         SMALLINT NOT NULL REFERENCES zones(zone),
+    price        NUMERIC(6,2) NOT NULL,
+    PRIMARY KEY (billable_lb, zone)
+);
+
 -- One row per order (order_no = first part of order_id); shipping results per scenario
--- (parcel = order × factory; costs from notebook 04, two rate tables)
+-- (parcel = order × factory; costs from notebook 03)
 CREATE TABLE orders_scenarios (
-    order_no                        VARCHAR(20) PRIMARY KEY,
-    customer_id                     INTEGER NOT NULL,
-    postal_code                     CHAR(5) NOT NULL REFERENCES zips(zip),
-    order_date                      DATE NOT NULL,
-    ship_mode                       VARCHAR(20) NOT NULL,
-    units                           INTEGER NOT NULL,
-    sales                           NUMERIC(10,2) NOT NULL,
-    gross_profit                    NUMERIC(10,2) NOT NULL,
-    current_parcels                 SMALLINT NOT NULL,
-    current_road_miles              NUMERIC(10,2) NOT NULL,
-    current_cost_usps_commercial    NUMERIC(10,4) NOT NULL,
-    current_cost_ups_ground         NUMERIC(10,4) NOT NULL,
-    realistic_parcels               SMALLINT NOT NULL,
-    realistic_road_miles            NUMERIC(10,2) NOT NULL,
-    realistic_cost_usps_commercial  NUMERIC(10,4) NOT NULL,
-    realistic_cost_ups_ground       NUMERIC(10,4) NOT NULL,
-    optimum_parcels                 SMALLINT NOT NULL,
-    optimum_road_miles              NUMERIC(10,2) NOT NULL,
-    optimum_cost_usps_commercial    NUMERIC(10,4) NOT NULL,
-    optimum_cost_ups_ground         NUMERIC(10,4) NOT NULL
+    order_no            VARCHAR(20) PRIMARY KEY,
+    customer_id         INTEGER NOT NULL,
+    postal_code         CHAR(5) NOT NULL REFERENCES zips(zip),
+    order_date          DATE NOT NULL,
+    ship_mode           VARCHAR(20) NOT NULL,
+    units               INTEGER NOT NULL,
+    sales               NUMERIC(10,2) NOT NULL,
+    gross_profit        NUMERIC(10,2) NOT NULL,
+    current_parcels     SMALLINT NOT NULL,
+    current_miles       NUMERIC(10,2) NOT NULL,
+    current_cost        NUMERIC(8,2) NOT NULL,
+    realistic_parcels   SMALLINT NOT NULL,
+    realistic_miles     NUMERIC(10,2) NOT NULL,
+    realistic_cost      NUMERIC(8,2) NOT NULL,
+    optimum_parcels     SMALLINT NOT NULL,
+    optimum_miles       NUMERIC(10,2) NOT NULL,
+    optimum_cost        NUMERIC(8,2) NOT NULL,
+    plan_b_az_parcels   SMALLINT NOT NULL,
+    plan_b_az_miles     NUMERIC(10,2) NOT NULL,
+    plan_b_az_cost      NUMERIC(8,2) NOT NULL,
+    plan_b_ga_parcels   SMALLINT NOT NULL,
+    plan_b_ga_miles     NUMERIC(10,2) NOT NULL,
+    plan_b_ga_cost      NUMERIC(8,2) NOT NULL
 );
 
 CREATE TABLE sales (
@@ -67,21 +86,4 @@ CREATE TABLE sales (
     units           INTEGER NOT NULL,
     gross_profit    NUMERIC(10,2) NOT NULL,
     cost            NUMERIC(10,2) NOT NULL
-);
-
-CREATE TABLE road_distances (
-    factory     VARCHAR(50) REFERENCES factories(factory),
-    zip         CHAR(5) REFERENCES zips(zip),
-    road_miles  NUMERIC(8,2) NOT NULL,
-    PRIMARY KEY (factory, zip)
-);
-
-CREATE TABLE cost_formulas (
-    variant        VARCHAR(30) PRIMARY KEY,
-    a              NUMERIC(10,6) NOT NULL,
-    b              NUMERIC(10,6) NOT NULL,
-    c              NUMERIC(12,8) NOT NULL,
-    e              NUMERIC(12,8) NOT NULL,
-    r2             NUMERIC(6,4),
-    max_error_usd  NUMERIC(8,4)
 );

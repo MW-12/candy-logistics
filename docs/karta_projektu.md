@@ -1,6 +1,6 @@
 # Karta Projektu – Marża po dostawie i koszty logistyczne (US Candy Distributor)
 
-Aktualizacja: 2026-11-17 · English version: [project_charter.md](project_charter.md)
+Aktualizacja: 2026-12-14 · English version: [project_charter.md](project_charter.md)
 
 ## Cel biznesowy
 
@@ -15,7 +15,7 @@ Podejście holistyczne: przez cały projekt prowadzimy rejestr problemów (probl
 1. Jaka jest marża po dostawie w obecnym modelu i gdzie firma dokłada do paczek (wielkość zamówienia, odległość, produkt, fabryka)?
 2. Które trasy fabryka → klient są najbardziej efektywne, a które najmniej?
 3. Które linie produktowe mają najlepszą marżę, przed dostawą i po niej?
-4. Które linie produktowe warto przenieść do innej fabryki, żeby skrócić trasy, i ile to daje?
+4. Które linie produktowe warto przenieść do innej fabryki (np. całą czekoladę do jednej) i ile to daje?
 5. O ile wzrośnie marża po dostawie, jeśli zamówienia będą realizowane z bliższej fabryki?
 6. Które dźwignie najmocniej poprawiają marżę: przypisanie do fabryk, polityka opłat za dostawę (minimalna wartość zamówienia, próg darmowej dostawy), konsolidacja wysyłek, huby przy wzroście skali?
 
@@ -23,20 +23,19 @@ Podejście holistyczne: przez cały projekt prowadzimy rejestr problemów (probl
 
 Podstawą jest zbiór US Candy Distributor z [Maven Analytics Data Playground](https://mavenanalytics.io/data-playground): sprzedaż, produkty, fabryki, cele sprzedażowe i kody pocztowe USA, lata 2021–2024.
 
-Zbiór nie zawiera kosztu transportu, dlatego uzupełnimy go danymi zewnętrznymi: rzeczywistymi dystansami drogowymi (OpenRouteService, profil ciężarówki driving-hgv) i publicznymi cennikami przewoźników paczkowych (USPS, UPS). Kolumna kosztu w danych to wyłącznie koszt produkcji.
+Zbiór nie zawiera kosztu transportu, dlatego uzupełnimy go danymi zewnętrznymi: publicznym cennikiem paczek USPS. Kolumna kosztu w danych to wyłącznie koszt produkcji.
 
 ## Model kosztów transportu
 
-Każdą paczkę wyceniamy wzorem dopasowanym do cennika przewoźnika: cena = a + b·waga + c·mile + e·waga·mile.
+Cenę każdej paczki odczytujemy wprost z cennika przewoźnika (USPS Ground Advantage – Commercial, lipiec 2026): waga rozliczeniowa × strefa → cena. Bez dopasowanego wzoru – ten sam odczyt dałoby się zrobić w Excelu.
 
-- **Dystans:** cenę i wybór fabryki wyznacza odległość w linii prostej, bo strefy przewoźników są promieniowe (najbliższa fabryka w linii prostej jest najtańsza). Dystans drogowy z OpenRouteService (driving-hgv, 5 fabryk × 631 kodów pocztowych) raportujemy jako faktycznie przejechaną drogę.
+- **Odległość i strefa:** odległość w linii prostej między kodem pocztowym klienta a fabryką (biblioteka `haversine`) wyznacza strefę USPS (przedziały mil). Najbliższa fabryka w linii prostej jest najtańsza, bo przewoźnik liczy cenę strefami.
 - **Paczka:** zamówienie × fabryka (produkty z jednej fabryki w jednym zamówieniu jadą razem). Waga: 2 oz na sztukę + 0,5 lb opakowania, zaokrąglona w górę do pełnego funta.
-- **Cenniki:** bazowy USPS Ground Advantage commercial i wyższy UPS Ground (stawki dzienne).
-- **Opłata za dostawę:** klient płaci stałą kwotę równą średniemu kosztowi wysyłki w obecnym modelu, osobno dla każdego cennika. Opłata jest taka sama we wszystkich scenariuszach, więc kwoty oszczędności od niej nie zależą.
+- **Opłata za dostawę:** klient płaci stałą kwotę równą średniemu kosztowi wysyłki w obecnym modelu. Opłata jest taka sama we wszystkich scenariuszach, więc kwoty oszczędności od niej nie zależą.
 - **Główna miara:** marża po dostawie = zysk brutto + opłata klienta − koszt przewoźnika, w procentach przychodu (sprzedaż + opłata); pomocniczo w procentach samej sprzedaży.
-- **Scenariusze:** obecny; realistyczny (najtańsza fabryka tej samej dywizji); optymalny (najtańsza z 5 fabryk); przeniesienie całej linii produktowej do innej fabryki.
+- **Scenariusze:** obecny; realistyczny (obie fabryki czekolady robią wszystkie batony, czekolada jedzie z bliższej); optymalny (najbliższa z 5 fabryk – granica teoretyczna); Plan B – cała czekolada w jednej fabryce (Arizona albo Georgia).
 
-Kwoty w USD są poglądowe; wiarygodne są proporcje i mile. Wynikiem będzie marża po dostawie dla obu cenników oraz test wrażliwości na poziom opłaty (niższa opłata, darmowa dostawa od progu).
+Kwoty w USD są poglądowe; wiarygodne są proporcje i kierunki. Kontrola stabilności: oszczędność liczymy osobno dla każdego roku.
 
 ## Zakres projektu
 
@@ -53,8 +52,8 @@ Scenariusze alternatywne służą do zobrazowania skali możliwych oszczędnośc
 - Scenariusz realistyczny wymaga, by obie fabryki czekolady produkowały wszystkie batony; najpierw trzeba zweryfikować ich moce produkcyjne.
 - Baza nie zawiera danych o mocach produkcyjnych fabryk ani o rzeczywistych kosztach transportu; koszty są szacunkiem opartym na modelu kosztów.
 - Opłata klienta za dostawę to założenie: dane nie mówią, kto płaci za wysyłkę.
-- Cenniki zawierają stawki bazowe, bez dopłat (paliwo, adres prywatny) i bez wyceny ekspresu (Same Day).
-- Waga sztuki (2 oz) jest jednakowa dla wszystkich produktów; jej wpływ sprawdzamy testem wrażliwości.
+- Cennik zawiera stawki bazowe, bez rabatów, dopłat (paliwo, adres prywatny) i wyceny ekspresu (Same Day); strefa z odległości w linii prostej przybliża strefy USPS liczone według kodów pocztowych.
+- Waga sztuki (2 oz) jest jednakowa dla wszystkich produktów.
 - Dane są syntetyczne: każdy klient złożył jedno zamówienie, a dywizja Sugar ma tylko 40 pozycji.
 - Ograniczenia zostaną opisane w rekomendacjach jako punkt wyjścia do dalszych analiz.
 
@@ -62,14 +61,14 @@ Scenariusze alternatywne służą do zobrazowania skali możliwych oszczędnośc
 
 | Narzędzie | Rola |
 | --- | --- |
-| Python | Czyszczenie danych, dystanse z API, model kosztów, analiza statystyczna i mapy |
+| Python | Czyszczenie danych, odległości i wycena paczek z cennika, analiza i mapy |
 | PostgreSQL (lokalnie) | Baza danych na własnym komputerze: model danych i analiza w SQL |
 | Power BI | Model danych i dashboard |
 | GitHub | Kod, zapytania SQL, opis projektu |
 
 ## Produkty końcowe
 
-- Dashboard Power BI: marża po dostawie w scenariuszach, przełącznik cennika, mapa paczek i strat.
+- Dashboard Power BI: marża po dostawie w scenariuszach, mapa paczek i strat.
 - Raport z wnioskami i rekomendacjami.
 - Rejestr problemów z propozycjami rozwiązań.
 - Repozytorium GitHub z kodem i README.
@@ -80,10 +79,10 @@ Scenariusze alternatywne służą do zobrazowania skali możliwych oszczędnośc
 1. Karta Projektu.
 2. Przygotowanie środowiska: lokalna baza PostgreSQL.
 3. Przegląd i czyszczenie danych.
-4. Pobranie dystansów drogowych i model kosztów wysyłki.
+4. Model kosztów wysyłki (cena z cennika USPS; od grudnia 2026 uproszczony: bez regresji i dystansów drogowych).
 5. Model danych i załadowanie tabel do bazy.
 6. Przegląd projektu i rejestr problemów; wdrożenie nowego modelu (paczka = zamówienie × fabryka, opłata klienta, marża po dostawie).
-7. Analiza w Pythonie: rentowność dostaw i marże linii produktowych, efektywność tras, przeniesienie produktów między fabrykami, analiza geograficzna.
+7. Analiza w Pythonie: rentowność dostaw i marże linii produktowych, efektywność tras, cała czekolada w jednej fabryce (Plan B), analiza geograficzna.
 8. Analiza w SQL: odpowiedzi na pytania biznesowe.
 9. Porównanie dźwigni i rekomendacje.
 10. Dashboard w Power BI.
@@ -93,15 +92,14 @@ Scenariusze alternatywne służą do zobrazowania skali możliwych oszczędnośc
 
 | Ryzyko | Sposób ograniczenia |
 | --- | --- |
-| Brak rzeczywistych stawek frachtu | Dwa cenniki (USPS commercial, UPS Ground); wynik wyrażony także w milach i proporcjach |
-| Limity darmowych API do wyznaczania tras | Liczenie dystansów dla unikalnych par lokalizacji, nie dla każdego zamówienia |
+| Brak rzeczywistych stawek frachtu | Publiczny cennik USPS; wynik wyrażony także w proporcjach; kontrola stabilności rok do roku |
 | Problemy z jakością danych | Weryfikacja na etapie czyszczenia i opis przyjętych decyzji |
 | Błędne założenie modelu (np. definicja paczki) | Sanity check każdego wniosku i rejestr problemów |
 
 ## Kryteria sukcesu
 
 - Odpowiedź z liczbami na każde pytanie biznesowe.
-- Marża po dostawie i potencjał jej poprawy pokazane dla dwóch cenników i w teście wrażliwości na poziom opłaty.
+- Marża po dostawie i potencjał jej poprawy pokazane dla każdego scenariusza, ze sprawdzeniem stabilności rok do roku.
 - Każdy problem w rejestrze ma dowód w danych i propozycję rozwiązania.
 - Rekomendacje, które jasno uwzględniają ograniczenia analizy.
 - Działający dashboard i opublikowane repozytorium.

@@ -1,6 +1,6 @@
 # Project Charter – Delivery Margin and Logistics Costs (US Candy Distributor)
 
-Last updated: 2026-11-17 · Polish version: [karta_projektu.md](karta_projektu.md)
+Last updated: 2026-12-14 · Polish version: [karta_projektu.md](karta_projektu.md)
 
 ## Business objective
 
@@ -15,7 +15,7 @@ Holistic approach: throughout the project we keep a problem register (problem �
 1. What is the margin after delivery in the current model, and where does the company lose money on parcels (order size, distance, product, factory)?
 2. Which factory → customer routes are the most efficient, and which are the least efficient?
 3. Which product lines have the best margin, before and after delivery?
-4. Which product lines should be moved to a different factory to shorten routes, and what would it bring?
+4. Which product lines should be moved to a different factory (e.g. all chocolate into one factory), and what would it bring?
 5. How much would the margin after delivery grow if orders were fulfilled from a closer factory?
 6. Which levers improve the margin most: factory assignment, delivery fee policy (minimum order value, free-shipping threshold), shipment consolidation, hubs as the business scales?
 
@@ -23,20 +23,19 @@ Holistic approach: throughout the project we keep a problem register (problem �
 
 The base is the US Candy Distributor dataset from [Maven Analytics Data Playground](https://mavenanalytics.io/data-playground): sales, products, factories, sales targets and US ZIP codes, 2021–2024.
 
-The dataset contains no transportation cost, so we add external data: actual road distances (OpenRouteService, driving-hgv truck profile) and published parcel carrier rate tables (USPS, UPS). The cost column in the data is manufacturing cost only.
+The dataset contains no transportation cost, so we add external data: the published USPS parcel price list. The cost column in the data is manufacturing cost only.
 
 ## Shipping cost model
 
-Each parcel is priced with a formula fitted to the carrier's rate table: price = a + b·weight + c·miles + e·weight·miles.
+Each parcel gets its price straight from the carrier's price list (USPS Ground Advantage – Commercial, July 2026): billable weight × zone → price. No fitted formula – the same lookup could be done in Excel.
 
-- **Distance:** price and the choice of factory are based on straight-line distance, because carrier zones are radius-based (the nearest factory in a straight line is the cheapest). Road distance from OpenRouteService (driving-hgv, 5 factories × 631 ZIP codes) is reported as the miles actually driven.
+- **Distance and zone:** straight-line distance between the customer's ZIP code and the factory (`haversine` library) gives the USPS zone (mileage bands). The nearest factory in a straight line is the cheapest, because the carrier prices by zone.
 - **Parcel:** order × factory (products from one factory in the same order ship together). Weight: 2 oz per unit + 0.5 lb packaging, rounded up to the next full pound.
-- **Rate tables:** base USPS Ground Advantage commercial and higher UPS Ground (daily rates).
-- **Delivery fee:** the customer pays a flat fee equal to the average shipping cost in the current model, separately for each rate table. The fee is the same in all scenarios, so savings in dollars do not depend on it.
+- **Delivery fee:** the customer pays a flat fee equal to the average shipping cost in the current model. The fee is the same in all scenarios, so savings in dollars do not depend on it.
 - **Main metric:** margin after delivery = gross profit + customer fee − carrier cost, as a percentage of revenue (sales + fee); secondary as a percentage of sales only.
-- **Scenarios:** current; realistic (cheapest factory of the same division); optimum (cheapest of all 5 factories); moving a whole product line to a different factory.
+- **Scenarios:** current; realistic (both chocolate factories make all bars, chocolate ships from the nearer one); optimum (nearest of all 5 factories – theoretical bound); Plan B – all chocolate in one factory (Arizona or Georgia).
 
-Dollar amounts are illustrative; proportions and miles are reliable. The result will be the margin after delivery for both rate tables plus a sensitivity test on the fee level (lower fee, free shipping above a threshold).
+Dollar amounts are illustrative; proportions and directions are reliable. Stability check: the saving is calculated separately for each year.
 
 ## Project scope
 
@@ -53,8 +52,8 @@ The alternative scenarios serve to illustrate the scale of possible savings. The
 - The realistic scenario requires both chocolate factories to make all chocolate bars; their production capacity must be verified first.
 - The dataset contains no data on factory production capacity or actual transportation costs; costs are an estimate based on the cost model.
 - The customer delivery fee is an assumption: the data does not say who pays for shipping.
-- Rate tables include base rates only, without surcharges (fuel, residential) and without express pricing (Same Day).
-- Unit weight (2 oz) is the same for all products; its impact is checked with a sensitivity test.
+- The price list includes base prices only, without discounts, surcharges (fuel, residential) or express pricing (Same Day); the zone from straight-line distance is an approximation of the USPS ZIP-code zones.
+- Unit weight (2 oz) is the same for all products.
 - The data is synthetic: each customer placed one order, and the Sugar division has only 40 order lines.
 - The limitations will be described in the recommendations as a starting point for further analysis.
 
@@ -62,14 +61,14 @@ The alternative scenarios serve to illustrate the scale of possible savings. The
 
 | Tool | Role |
 | --- | --- |
-| Python | Data cleaning, distances from an API, cost model, statistical analysis and maps |
+| Python | Data cleaning, distances and parcel prices from the price list, analysis and maps |
 | PostgreSQL (local) | Database on own computer: data model and SQL analysis |
 | Power BI | Data model and dashboard |
 | GitHub | Code, SQL queries, project description |
 
 ## Deliverables
 
-- Power BI dashboard: margin after delivery by scenario, rate table switch, map of parcels and losses.
+- Power BI dashboard: margin after delivery by scenario, map of parcels and losses.
 - Report with findings and recommendations.
 - Problem register with proposed solutions.
 - GitHub repository with code and README.
@@ -80,10 +79,10 @@ The alternative scenarios serve to illustrate the scale of possible savings. The
 1. Project Charter.
 2. Environment setup: local PostgreSQL database.
 3. Data review and cleaning.
-4. Retrieving road distances and building the shipping cost model.
+4. Shipping cost model (price from the USPS price list; simplified in December 2026: no regression and no road distances).
 5. Data model and loading tables into the database.
 6. Project review and problem register; new model implemented (parcel = order × factory, customer fee, margin after delivery).
-7. Python analysis: delivery profitability and product line margins, route efficiency, moving products between factories, geographic analysis.
+7. Python analysis: delivery profitability and product line margins, route efficiency, all chocolate in one factory (Plan B), geographic analysis.
 8. SQL analysis: answering the business questions.
 9. Lever comparison and recommendations.
 10. Power BI dashboard.
@@ -93,15 +92,14 @@ The alternative scenarios serve to illustrate the scale of possible savings. The
 
 | Risk | Mitigation |
 | --- | --- |
-| No actual freight rates | Two rate tables (USPS commercial, UPS Ground); result also expressed in miles and proportions |
-| Free routing API limits | Calculate distances for unique location pairs, not for every order |
+| No actual freight rates | Public USPS price list; result also expressed in proportions; year-by-year stability check |
 | Data quality issues | Verification during cleaning and documentation of decisions taken |
 | Wrong model assumption (e.g. parcel definition) | Sanity check of every conclusion and a problem register |
 
 ## Success criteria
 
 - A quantified answer to each business question.
-- Margin after delivery and its improvement potential shown for both rate tables and in a sensitivity test on the fee level.
+- Margin after delivery and its improvement potential shown for every scenario, with a year-by-year stability check.
 - Every problem in the register has evidence in the data and a proposed solution.
 - Recommendations that clearly account for the limitations of the analysis.
 - A working dashboard and a published repository.
