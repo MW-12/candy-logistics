@@ -34,7 +34,7 @@ Każdy krok to odczyt z tabeli, grupowanie albo porównanie scenariuszy – bez 
 | Etap | Co zrobiono | Notebook / plik |
 |---|---|---|
 | Przegląd i czyszczenie danych | Daty wysyłki przesunięte o stałe 2 000 dni – poprawione; 200 pozycji z Kanady wykluczonych (brak współrzędnych); 9 994 pozycje, **5 009 zamówień**, lata 2021–2024 | `01`, `02` |
-| Odległość i strefa | Odległość w linii prostej między kodem pocztowym klienta a fabryką (biblioteka `haversine`) → strefa USPS (przedziały mil) | `03` |
+| Odległość i strefa | Odległość w linii prostej między kodem pocztowym klienta a fabryką (biblioteka `haversine`) → strefa USPS (przedziały mil); tabela odległości zapisana w `distances.csv` | `03` |
 | Koszt wysyłki | Paczka = zamówienie × fabryka; waga 2 oz na sztukę + 0,5 lb opakowania, zaokrąglona w górę; **cena odczytana z cennika USPS Ground Advantage – Commercial (lipiec 2026): waga × strefa** | `03` |
 | Opłata za dostawę i marża | Klient płaci stałą opłatę za zamówienie = dzisiejszy średni koszt wysyłki (14,05 $); marża po dostawie = zysk brutto + opłata − koszt przewoźnika | `03` |
 | Scenariusze | Wysyłka z najbliższej dozwolonej fabryki. **obecny** (stała fabryka dla produktu), **realistyczny** (obie fabryki czekolady robią wszystkie batony, czekolada z bliższej), **optymalny** (najbliższa z pięciu – granica teoretyczna), **Plan B Arizona / Georgia** (cała czekolada w jednej fabryce) | `03`, `05` |
@@ -120,7 +120,7 @@ Scenariusz realistyczny daje 84% granicy teoretycznej. Każda opcja zmniejsza li
 candy-logistics/
 ├── data/
 │   ├── raw/                  oryginalne pliki CSV (Maven Analytics)
-│   └── processed/            oczyszczone tabele, cennik i strefy USPS, zamówienia × scenariusze
+│   └── processed/            oczyszczone tabele, cennik i strefy USPS, odległości, zamówienia × scenariusze
 ├── docs/                     Karta Projektu (PL / EN)
 ├── images/                   ERD, mapa dostaw
 ├── notebooks/
@@ -139,7 +139,7 @@ candy-logistics/
 
 ## Jak odtworzyć
 
-1. Python 3 z bibliotekami `pandas`, `numpy`, `matplotlib`, `haversine`, `sqlalchemy`, `psycopg2-binary`, `python-dotenv`; PostgreSQL.
+1. Python 3 z bibliotekami `pandas`, `numpy`, `matplotlib`, `haversine`, `pyjanitor`, `sqlalchemy`, `psycopg2-binary`, `python-dotenv`; PostgreSQL.
 2. Plik `.env` (poza repozytorium) z `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`.
 3. Uruchomić notebooki `01`–`03` po kolei.
 4. Utworzyć bazę skryptem `sql/01_create_tables.sql`, załadować ją notebookiem `04`, sprawdzić skryptem `sql/02_validation.sql`.
@@ -147,7 +147,7 @@ candy-logistics/
 
 ## Narzędzia
 
-Python (pandas, NumPy, matplotlib, haversine), PostgreSQL + pgAdmin, Git/GitHub, VS Code (Jupyter). Dashboard w Power BI – kolejny krok.
+Python (pandas, NumPy, matplotlib, haversine, pyjanitor), PostgreSQL + pgAdmin, Git/GitHub, VS Code (Jupyter). Dashboard w Power BI – kolejny krok.
 
 ---
 Autor: Mateusz ([MW-12](https://github.com/MW-12)) – kandydat na stanowisko Junior Data Analyst, z doświadczeniem w spedycji międzynarodowej (FTL/LTL).

@@ -34,7 +34,7 @@ Every step is a table lookup, a grouping or a comparison of scenarios – no sta
 | Stage | What was done | Notebook / file |
 |---|---|---|
 | Data review and cleaning | Ship dates shifted by a constant 2,000 days – corrected; 200 Canadian lines excluded (no coordinates); 9,994 lines, **5,009 orders**, 2021–2024 | `01`, `02` |
-| Distance and zone | Straight-line distance between the customer's ZIP code and the factory (`haversine` library) → USPS zone (mileage bands) | `03` |
+| Distance and zone | Straight-line distance between the customer's ZIP code and the factory (`haversine` library) → USPS zone (mileage bands); distance table saved as `distances.csv` | `03` |
 | Shipping cost | Parcel = order × factory; weight 2 oz per unit + 0.5 lb packaging, rounded up; **price read from the USPS Ground Advantage – Commercial price list (July 2026): weight × zone** | `03` |
 | Delivery fee and margin | Customer pays a flat fee per order = today's average shipping cost ($14.05); margin after delivery = gross profit + fee − carrier cost | `03` |
 | Scenarios | Ship from the nearest allowed factory. **current** (fixed factory per product), **realistic** (both chocolate factories make all bars, chocolate from the nearer one), **optimum** (nearest of all five – theoretical bound), **Plan B Arizona / Georgia** (all chocolate in one factory) | `03`, `05` |
@@ -120,7 +120,7 @@ The realistic scenario captures 84% of the theoretical bound. Every option cuts 
 candy-logistics/
 ├── data/
 │   ├── raw/                  original CSV files (Maven Analytics)
-│   └── processed/            cleaned tables, USPS price list and zones, orders × scenarios
+│   └── processed/            cleaned tables, USPS price list and zones, distances, orders × scenarios
 ├── docs/                     Project charter (EN / PL)
 ├── images/                   ERD, delivery map
 ├── notebooks/
@@ -139,7 +139,7 @@ candy-logistics/
 
 ## How to reproduce
 
-1. Python 3 with `pandas`, `numpy`, `matplotlib`, `haversine`, `sqlalchemy`, `psycopg2-binary`, `python-dotenv`; PostgreSQL.
+1. Python 3 with `pandas`, `numpy`, `matplotlib`, `haversine`, `pyjanitor`, `sqlalchemy`, `psycopg2-binary`, `python-dotenv`; PostgreSQL.
 2. A `.env` file (not in the repo) with `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`.
 3. Run notebooks `01`–`03` in order.
 4. Create the database with `sql/01_create_tables.sql`, load it with notebook `04`, check it with `sql/02_validation.sql`.
@@ -147,7 +147,7 @@ candy-logistics/
 
 ## Tools
 
-Python (pandas, NumPy, matplotlib, haversine), PostgreSQL + pgAdmin, Git/GitHub, VS Code (Jupyter). Power BI dashboard – next step.
+Python (pandas, NumPy, matplotlib, haversine, pyjanitor), PostgreSQL + pgAdmin, Git/GitHub, VS Code (Jupyter). Power BI dashboard – next step.
 
 ---
 Author: Mateusz ([MW-12](https://github.com/MW-12)) – Junior Data Analyst candidate with a background in international freight forwarding (FTL/LTL).
