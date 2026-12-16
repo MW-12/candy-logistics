@@ -1,0 +1,9 @@
+pandas
+numpy
+matplotlib
+haversine
+pyjanitor
+sqlalchemy
+psycopg2-binary
+python-dotenv
+ipykernel

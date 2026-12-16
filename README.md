@@ -120,7 +120,7 @@ The realistic scenario captures 84% of the theoretical bound. Every option cuts 
 candy-logistics/
 ├── data/
 │   ├── raw/                  original CSV files (Maven Analytics)
-│   └── processed/            cleaned tables, USPS price list and zones, distances, orders × scenarios
+│   └── processed/            cleaned tables, USPS price list and zones, distances, today's parcels, orders × scenarios
 ├── docs/                     Project charter (EN / PL)
 ├── images/                   ERD, delivery map
 ├── notebooks/
@@ -129,18 +129,19 @@ candy-logistics/
 │   ├── 03_cost_model.ipynb
 │   ├── 04_load_database.ipynb
 │   └── 05_profit_analysis.ipynb
-└── sql/
-    ├── 01_create_tables.sql  schema with primary and foreign keys
-    ├── 02_validation.sql     data checks after loading
-    └── 03_analysis.sql       analytical view and business questions
+├── sql/
+│   ├── 01_create_tables.sql  schema with primary and foreign keys
+│   ├── 02_validation.sql     data checks after loading
+│   └── 03_analysis.sql       analytical view and business questions
+└── requirements.txt          libraries to install
 ```
 
 ![Database schema](images/erd.png)
 
 ## How to reproduce
 
-1. Python 3 with `pandas`, `numpy`, `matplotlib`, `haversine`, `pyjanitor`, `sqlalchemy`, `psycopg2-binary`, `python-dotenv`; PostgreSQL.
-2. A `.env` file (not in the repo) with `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`.
+1. Python 3 and the libraries from `requirements.txt`: `pip install -r requirements.txt`; PostgreSQL.
+2. A `.env` file (not in the repo) with `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME` – needed only in notebook `04`.
 3. Run notebooks `01`–`03` in order.
 4. Create the database with `sql/01_create_tables.sql`, load it with notebook `04`, check it with `sql/02_validation.sql`.
 5. Run notebook `05` and `sql/03_analysis.sql`.

@@ -120,7 +120,7 @@ Scenariusz realistyczny daje 84% granicy teoretycznej. Każda opcja zmniejsza li
 candy-logistics/
 ├── data/
 │   ├── raw/                  oryginalne pliki CSV (Maven Analytics)
-│   └── processed/            oczyszczone tabele, cennik i strefy USPS, odległości, zamówienia × scenariusze
+│   └── processed/            oczyszczone tabele, cennik i strefy USPS, odległości, dzisiejsze paczki, zamówienia × scenariusze
 ├── docs/                     Karta Projektu (PL / EN)
 ├── images/                   ERD, mapa dostaw
 ├── notebooks/
@@ -129,18 +129,19 @@ candy-logistics/
 │   ├── 03_cost_model.ipynb
 │   ├── 04_load_database.ipynb
 │   └── 05_profit_analysis.ipynb
-└── sql/
-    ├── 01_create_tables.sql  schemat z kluczami głównymi i obcymi
-    ├── 02_validation.sql     kontrola danych po załadowaniu
-    └── 03_analysis.sql       widok analityczny i pytania biznesowe
+├── sql/
+│   ├── 01_create_tables.sql  schemat z kluczami głównymi i obcymi
+│   ├── 02_validation.sql     kontrola danych po załadowaniu
+│   └── 03_analysis.sql       widok analityczny i pytania biznesowe
+└── requirements.txt          lista bibliotek do instalacji
 ```
 
 ![Schemat bazy danych](images/erd.png)
 
 ## Jak odtworzyć
 
-1. Python 3 z bibliotekami `pandas`, `numpy`, `matplotlib`, `haversine`, `pyjanitor`, `sqlalchemy`, `psycopg2-binary`, `python-dotenv`; PostgreSQL.
-2. Plik `.env` (poza repozytorium) z `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`.
+1. Python 3 i biblioteki z pliku `requirements.txt`: `pip install -r requirements.txt`; PostgreSQL.
+2. Plik `.env` (poza repozytorium) z `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME` – potrzebny dopiero w notebooku `04`.
 3. Uruchomić notebooki `01`–`03` po kolei.
 4. Utworzyć bazę skryptem `sql/01_create_tables.sql`, załadować ją notebookiem `04`, sprawdzić skryptem `sql/02_validation.sql`.
 5. Uruchomić notebook `05` i `sql/03_analysis.sql`.
